@@ -65,7 +65,7 @@ h1{margin:0;font-family:'Noto Serif SC',serif;font-weight:700;font-size:clamp(40
 .score td small{opacity:.7;font-style:italic}
 .score tr.tot td{font-weight:700;font-size:19px;color:#f7dc9a;border:0;padding-top:8px}
 .crit{font-size:13px;opacity:.8;margin-top:8px;line-height:1.5}
-#lvCard{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;opacity:0;transition:opacity .5s;pointer-events:none;width:90vw}
+#lvCard{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;opacity:0;transition:opacity .5s;pointer-events:none;width:min(420px,94vw);padding:22px 18px 24px;border-radius:24px;background:rgba(10,14,36,.9);box-shadow:0 0 40px 24px rgba(10,14,36,.6)}
 #lvCard.on{opacity:1}
 #lvCard .n{font-style:italic;font-size:20px;color:var(--gold)}
 #lvCard h2{margin:2px 0;font:700 40px/1.1 'Noto Serif SC';color:#f7dc9a;text-shadow:0 2px 20px rgba(0,0,0,.6)}
@@ -105,7 +105,7 @@ h1{margin:0;font-family:'Noto Serif SC',serif;font-weight:700;font-size:clamp(40
 .txt small{display:block;font-style:italic;font-size:18px;margin-top:8px}
 .txt .ph{opacity:0;animation:tell 1.5s ease forwards}
 @keyframes tell{from{opacity:0;filter:blur(5px);transform:translateY(7px)}to{opacity:var(--o,1);filter:none;transform:none}}
-b .ph{display:inline-block;text-wrap:balance}small.ph,div.ph{--o:.88}
+b .ph{display:inline-block;text-wrap:balance}.ph.en,div.ph{--o:.88}
 .txt.all .ph{animation-duration:.25s;animation-delay:0s!important}
 #story .txt.out,#ending .txt.out{opacity:0;transform:translateY(-8px)}
 #veil{position:fixed;inset:0;background:#060817;opacity:0;pointer-events:none;transition:opacity .55s ease}
@@ -314,6 +314,7 @@ const SFX={
   lift(){const t=now();osc('sine',180,t,.2,1,.06,null,260)},
   wrong(){const t=now();osc('triangle',NF(57),t,.01,.18,.15);osc('triangle',NF(53),t+.14,.01,.25,.15)},
   fall(){const t=now();osc('sine',700,t,.01,.8,.15,null,120)},
+  note(i){bell(NF([72,74,76,79,81,84,86,88,91,93,96,98,100][Math.min(12,Math.max(0,i))]),now(),.13,null,1)},
   crack(){noise(now(),.25,.15,1800,1.5)},
   hint(){const t=now();bell(NF(91),t,.1);bell(NF(96),t+.12,.1)},
   win(){const t=now();[0,4,7,12,16].forEach((n,i)=>bell(NF(72+n),t+i*.11,.15,null,1.5))},
@@ -525,31 +526,8 @@ const LEVELS=[
   return k!==2?{obj:L.clockObj,zh:'礼盒在青色桥那边，把时钟拨到青色',en:'The gift is past the teal bridge — set the clock to teal'}:tgt(L,'gift','打开礼盒！','Open the gift!');
  }
 },
-{zh:'星空桥',en:'Star Bridge',time:75,crack:1.5,freeHints:0,theme:'sky',song:'l4',mirror:true,
- tip:['星星平台踩上 1.5 秒就会碎，5 秒后才会重新出现，别停留！拉杆可以升降平台。','Star tiles crumble 1.5 s after you step on them and return 5 s later — keep moving! The lever moves the lift.'],
- build(B){
-  B.n(0,0,0);B.n(1,0,0);B.n(0,1,0);
-  [2,3,4,5,6].forEach(x=>B.fr(x,0,0));B.fr(5,1,0);B.n(5,2,0);
-  B.n(7,0,0);B.n(7,1,0);B.n(8,1,0);
-  B.lift(8,2,0,2);
-  B.n(8,3,2);B.n(8,4,2);B.n(7,4,2);
-  [6,5,4,3].forEach(x=>B.fr(x,4,2));
-  B.n(2,4,2);B.n(2,5,2);B.n(1,5,2);
-  B.o('lever',7,0);B.o('star',4,0);B.o('star',8,4);B.o('star',4,4);B.o('gold',5,2);B.o('key',7,4);B.o('gift',1,5);
-  B.start(0,0);
- },
- hint(L){const lf=L.lift,pz=L.pip.tile.z;
-  if(!L.hasKey){
-   if(pz>=2||(L.pip.tile===lf&&lf.at===1)) return tgt(L,'key','钥匙就在上面','The key is right up here');
-   if(lf.at===1) return {obj:L.leverObj,zh:'拉动拉杆，把升降台放下来',en:'Pull the lever to bring the lift down'};
-   if(L.pip.tile!==lf) return {tile:lf,zh:'快速穿过星星桥，站上升降台',en:'Dash across the stars and step onto the lift'};
-   return {obj:L.leverObj,zh:'拉动拉杆，升上去',en:'Pull the lever to ride up'};
-  }
-  return tgt(L,'gift','穿过上面的星星桥，打开礼盒','Cross the upper star bridge and open the gift');
- }
-},
-{zh:'夜空之顶',en:'Summit of Night',time:100,crack:1.2,fall:8,freeHints:0,theme:'summit',song:'l5',mirror:true,
- tip:['最后一段路：旋转、升降、时钟和星星平台，全部用上。','The final climb: rotation, lift, clock and star tiles — all together.'],
+{zh:'星空桥',en:'Star Bridge',time:100,blink:{P:2.6,on:1.9},cardT:5,fall:8,freeHints:0,theme:'sky',song:'l4',mirror:true,
+ tip:['学过的机关都会用上。最后的星星桥一明一暗，亮的时候才能踩，快变暗时赶紧走！','Everything you have learned comes back. The star bridge blinks: step only on lit stars, and move on before they dim!'],
  build(B){
   B.n(0,0,0);B.n(1,0,0);B.n(0,1,0);B.n(1,1,0);
   B.n(2,0,0,{pivot:0});B.rot(2,0,0,[3,0]);B.n(2,-3,0);
@@ -560,10 +538,10 @@ const LEVELS=[
   B.br(4,2,2,2);B.n(4,1,2,{slab:true});
   B.br(3,3,2,0);B.br(2,3,2,0);B.n(1,3,2);B.n(1,4,2);B.n(1,2,2);B.deco(2,2,4,'spire');
   B.br(6,4,2,1);B.br(6,5,2,1);B.n(6,6,2);B.n(5,6,2);
-  [4,3,2].forEach(x=>B.fr(x,6,2));
+  [4,3,2].forEach(x=>B.fr(x,6,2));B.fr(3,7,2);
   B.n(1,6,2);B.st(1,7,2,1);B.n(1,8,3);
   B.o('crank',0,1,{rot:0});B.o('lever',5,0);
-  B.o('star',2,-3);B.o('star',4,1);B.o('star',3,6);B.o('gold',1,2);B.o('key',1,4);B.o('gift',1,8);
+  B.o('star',2,-3);B.o('star',4,1);B.o('star',3,7);B.o('gold',1,2);B.o('key',1,4);B.o('gift',1,8);
   B.start(0,0);
  },
  hint(L){const r=L.rots[0],lf=L.lift,k=L.clock.pos,up=L.pip.tile.z>=2||(L.pip.tile===lf&&lf.at===1);
@@ -574,21 +552,45 @@ const LEVELS=[
    return {obj:L.leverObj,zh:'拉动拉杆，升上去',en:'Pull the lever to ride up'};
   }
   if(!L.hasKey) return k!==0?{obj:L.clockObj,zh:'把时钟拨到金色，去拿钥匙',en:'Set the clock to gold and fetch the key'}:tgt(L,'key','去拿钥匙','Get the key');
-  return k!==1?{obj:L.clockObj,zh:'把时钟拨到红色，通往山顶',en:'Set the clock to crimson toward the summit'}:tgt(L,'gift','冲过星星桥，登上山顶！','Dash over the stars to the summit!');
+  return k!==1?{obj:L.clockObj,zh:'把时钟拨到红色，通往星星桥',en:'Set the clock to crimson toward the star bridge'}:tgt(L,'gift','等星星亮起来，一格一格走过去！','Wait for each star to light, and hop across!');
  }
 },
+ {zh:'夜空之顶',en:'Summit of Night',time:120,cardT:8,freeHints:0,theme:'summit',song:'l5',
+  tip:['Pip 走一步，对面的影子也走一步，左右相反；影子碰到空处会停住。让两人同时站上蓝色亮星，路就会打开。','Each step Pip takes, the shadow takes one too, mirrored left and right. It stops at gaps. Stand both on the blue stars together to open the way.'],
+  build(B){
+   B.n(7,7,0);B.n(8,7,0);B.n(8,6,0);
+   // boards found by search: 15 moves to finish, 25 to collect everything, never a dead end
+   B.twin([6,2,0],['###.','####','##.#','#.##'],[0,2],[0,0,1],['####','##.#','.###','###.'],[0,3],[3,0]);
+   B.n(5,4,0,{gate:true});B.n(4,4,0);
+   B.o('key',3,1);B.o('star',0,0);B.o('star',1,0);B.o('star',6,5);B.o('gold',2,0);B.o('gift',4,4);
+   B.start(7,7);
+  },
+  hint(L){const w=L.twin;
+   if(w.open&&L.hasKey) return tgt(L,'gift','打开礼盒！','Open the gift!');
+   if(L.pip.tile.t!=='fr') return {tile:L.map.get('8,5'),zh:'走上星星，影子就会跟着动',en:'Step onto the stars and the shadow moves too'};
+   const path=twinSolve(L);
+   return {path:path.slice(0,5),zh:path.length>5?'照着数字走，这是接下来的 5 步':'照着数字走就到了',en:'Follow the numbers'};
+  }
+ },
 ];
 function tgt(L,type,zh,en){const o=L.objs.find(x=>x.type===type&&!x.taken);return o?{tile:L.map.get(o.x+','+o.y),obj:o,zh,en}:{zh,en}}
 
 function buildLevel(i){
   const def=LEVELS[i];
-  const L={i,def,theme:THEMES[def.theme],tiles:[],objs:[],rots:[],clock:null,lift:null,map:new Map(),
+  const L={i,def,theme:THEMES[def.theme],twin:null,tiles:[],objs:[],rots:[],clock:null,lift:null,map:new Map(),
     time:def.time,over:false,overT:0,starsGot:0,spent:0,hints:0,hasKey:false,gold:false,done:false,doneT:0,
-    paused:false,card:2.6,fx:[],marks:[],hintFx:null,t:0,lanterns:[],seq:null,seqState:'idle',seqI:0,seqT:0,flash:0};
+    paused:false,card:def.cardT||2.6,fx:[],marks:[],hintFx:null,t:0,lanterns:[],seq:null,seqState:'idle',seqI:0,seqT:0,flash:0};
   const B={
     n(x,y,z,o={}){const t=Object.assign({x,y,z,t:'n'},o);L.tiles.push(t);return t},
     st(x,y,z,up){L.tiles.push({x,y,z,t:'st',up})},
-    fr(x,y,z){L.tiles.push({x,y,z,t:'fr',st:'ok',tm:0})},
+    fr(x,y,z,o={}){L.tiles.push(Object.assign({x,y,z,t:'fr',g:(x+y)&1},o))},
+    // two boards: Pip walks the first, the shadow mirrors every step on the second
+    twin([px,py,pz],pr,pp,[sx,sy,sz],sr,s0,sp){
+      const each=(rows,f)=>rows.forEach((w,j)=>[...w].forEach((ch,i)=>{if(ch==='#')f(i,j)})),is=(a,i,j)=>a[0]===i&&a[1]===j;
+      each(pr,(i,j)=>B.fr(px+i,py+j,pz,{plate:is(pp,i,j)}));each(sr,(i,j)=>L.tiles.push({x:sx+i,y:sy+j,z:sz,t:'sh',plate:is(sp,i,j)}));
+      const at=(t,[i,j],x,y)=>L.tiles.find(q=>q.t===t&&q.x===x+i&&q.y===y+j);
+      L.twin={a:at('fr',pp,px,py),b:at('sh',sp,sx,sy),tile:at('sh',s0,sx,sy),seg:null,bump:null,face:-1,open:false,u:0};
+    },
     br(x,y,z,k){L.tiles.push({x,y,z,t:'br',k,u:0})},
     deco(x,y,z,kind){L.tiles.push({x,y,z,t:'deco',kind})},
     lift(x,y,z0,z1){const t={x,y,z:z0,t:'lift',z0,z1,at:0,zc:z0,mv:0};L.tiles.push(t);L.lift=t},
@@ -619,13 +621,44 @@ function buildLevel(i){
 function setArms(r){const d=DIRS[r.orients[r.cur]];r.arms.forEach(t=>{t.x=r.px+d[0]*t.k;t.y=r.py+d[1]*t.k})}
 function rebuildMap(L){L.map.clear();for(const t of L.tiles){if(t.t==='arm'&&L.rots[t.rot].anim)continue;L.map.set(t.x+','+t.y,t)}}
 
+// ============ star tiles ============
+// blink: neighbouring stars take turns to shine; standing on one as it dims means a fall.
+const blinkLeft=t=>{const b=L.def.blink,ph=(L.pip.t+t.g*b.P/2)%b.P;return b.on-ph}; // >0 while lit
+const starLit=t=>!L.def.blink||blinkLeft(t)>0;
+// twin: the shadow takes Pip's step reflected left-right on screen (x and y swap) and waits when there is no star
+const shNext=(L,t,dx,dy)=>{const n=L.map.get((t.x+dy)+','+(t.y+dx));return n&&n.t==='sh'?n:t};
+function shadowStep(a,b){
+  const w=L.twin,dx=b.x-a.x,dy=b.y-a.y,n=shNext(L,w.tile,dx,dy);
+  if(dx!==dy)w.face=dy-dx>0?1:-1;
+  if(n===w.tile){w.bump={x:dy,y:dx,p:0};sfx('step')}else w.seg={a:w.tile,b:n,p:0};
+}
+function shadowTick(dt){
+  const w=L.twin;
+  if(w.seg&&(w.seg.p+=dt*4.2)>=1){w.tile=w.seg.b;w.seg=null;collect(w.tile)}
+  if(w.bump&&(w.bump.p+=dt*4.2)>=1)w.bump=null;
+  if(w.open)w.u=Math.min(1,w.u+dt*1.4);
+}
+function twinCheck(){
+  const w=L.twin;if(w.open||L.pip.tile!==w.a||w.tile!==w.b||w.seg)return;
+  w.open=true;sfx('win');buzz([30,40,30]);kick(4);L.pip.cheer=1;
+  for(const t of[w.a,w.b])burst(PX(t.x,t.y),PY(t.x,t.y,t.z)-10,26,'#9fdcff',1.1);
+  toast(L.hasKey?'路打开了！去打开礼盒':'路打开了！还差影子那边的钥匙',L.hasKey?'The way is open! Go to the gift':'The way is open! The key is still on the shadow’s side',3);
+}
+// shortest route from here: the key first, then both blue stars
+function twinSolve(L){
+  const w=L.twin,k=L.objs.find(o=>o.type==='key'),goal=(a,b)=>L.hasKey?a===w.a&&b===w.b:b.x===k.x&&b.y===k.y;
+  const id=(a,b)=>a.x+','+a.y+'|'+b.x+','+b.y,st=[L.pip.seg?L.pip.seg.b:L.pip.tile,w.seg?w.seg.b:w.tile],prev=new Map([[id(...st),null]]),q=[st];
+  while(q.length){const s=q.shift();if(goal(...s)){const out=[];let x=s;while(prev.get(id(...x))){out.unshift(x[0]);x=prev.get(id(...x))}return out}
+    for(const [dx,dy] of DIRS){const a=L.map.get((s[0].x+dx)+','+(s[0].y+dy));if(!a||a.t!=='fr')continue;const n=[a,shNext(L,s[1],dx,dy)];if(!prev.has(id(...n))){prev.set(id(...n),s);q.push(n)}}}
+  return[];
+}
 // ============ walking rules ============
 const surfZ=t=>t.t==='lift'?t.zc:t.z;
 const pipZ=t=>t.t==='st'?t.z+.5:surfZ(t);
 function edgeH(t,d){if(t.t==='st'){if(d===t.up)return t.z+1;if(d===(t.up+2)%4)return t.z;return null}return surfZ(t)}
 function walkable(L,t){
   if(!t||t.t==='deco')return false;
-  if(t.t==='fr'&&t.st==='gone')return false;
+  if(t.t==='sh'||t.gate&&L.twin.u<.98)return false;
   if(t.t==='br'&&!(t.k===L.clock.pos&&t.u>.98))return false;
   if(t.t==='lift'&&t.mv)return false;
   if(t.t==='arm'&&L.rots[t.rot].anim)return false;
@@ -721,7 +754,7 @@ function updHud(){
   const tm=$('timer');
   if(L.over){tm.className='over';tm.innerHTML='超时 +'+fmt(L.overT)+' <i style="font-size:14px">overtime</i>'}
   else{tm.className=L.time<=15?'low':'';tm.textContent=fmt(L.time)}
-  $('stars').textContent='★ '+(L.starsGot-L.spent)+'/3';
+  $('stars').textContent='★ '+Math.max(0,L.starsGot-L.spent)+'/3';
   $('hintB').innerHTML=L.hints<freeHints(L)?bi('提示 · 免费','Hint · free'):bi('提示 · 1★','Hint · 1★');
 }
 function beginPlay(){if(L.started)return;L.started=true;L.card=0;$('lvCard').classList.remove('on');if(L.i===0)setTimeout(()=>L&&L.i===0&&toast('点击地块，Pip 就会走过去','Tap a tile — Pip walks there'),300)}
@@ -729,14 +762,16 @@ function beginPlay(){if(L.started)return;L.started=true;L.card=0;$('lvCard').cla
 function burst(X,Y,n,col,sp=1){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=(30+Math.random()*90)*sp;L.fx.push({x:X,y:Y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40*sp,life:1,max:.7+Math.random()*.6,col,r:2+Math.random()*3,star:Math.random()<.5})}}
 
 function onEnter(t){
+  if(t.t==='n'||t.t==='st')L.pip.safe=t;
+  collect(t);if(L.twin)twinCheck();
+}
+function collect(t){
   const p=L.pip;
-  if(t.t==='n'||t.t==='st')p.safe=t;
-  if(t.t==='fr'&&t.st==='ok'){t.st='crack';t.tm=L.def.crack||2;sfx('crack')}
   for(const o of L.objs){
     if(o.taken||o.hid||o.x!==t.x||o.y!==t.y)continue;
     const [X,Y]=objAnchor(L,o);
     if(o.type==='star'){o.taken=true;L.starsGot++;sfx('star');buzz(15);burst(X,Y-18,16,'#ffd77a');toast('获得星星 +1 ★','Star collected',1.6);updHud()}
-    else if(o.type==='key'){o.taken=true;L.hasKey=true;sfx('key');buzz(25);kick(3);burst(X,Y-18,22,'#ffe08a');p.cheer=1;toast('拿到钥匙！去打开礼盒','Got the key! Now open the gift')}
+    else if(o.type==='key'){o.taken=true;L.hasKey=true;sfx('key');buzz(25);kick(3);burst(X,Y-18,22,'#ffe08a');p.cheer=1;L.twin&&!L.twin.open?toast('影子拿到钥匙了！再让两人站上蓝色亮星','The shadow got the key! Now stand both on the blue stars',3):toast('拿到钥匙！去打开礼盒','Got the key! Now open the gift')}
     else if(o.type==='gold'){o.taken=true;L.gold=true;sfx('gold');buzz([30,40,30]);kick(5);burst(X,Y-12,34,'#ffd24a',1.3);p.cheer=1;toast('发现隐藏的金礼盒！','A hidden golden box!')}
     else if(o.type==='gift'){
       if(L.hasKey){openGift(o)}else{sfx('wrong');buzz(20);toast('还缺钥匙，礼盒打不开','The gift is locked — find the key')}
@@ -785,6 +820,9 @@ function onTap(sx,sy){
   if(!L.started){beginPlay();return}
   if(L.done||L.paused||L.pip.fall)return;
   const [wx,wy]=toWorld(sx,sy);
+  // on a star tile the neighbours win over anything drawn in front of them
+  const here=L.pip.seg?L.pip.seg.b:L.pip.tile;
+  if(here.t==='fr'){let nb=null,nd=1.1;for(let d=0;d<4;d++){const t=stepTo(L,here,d);if(!t)continue;const q=Math.abs(wx-PX(t.x,t.y))/32+Math.abs(wy-PY(t.x,t.y,pipZ(t)))/16;if(q<nd){nd=q;nb=t}}if(nb)return walkTo(nb)}
   // interactive objects
   // each object is hit along its drawn body (base to head), so neighbouring tiles stay tappable
   const HIT={crank:[28,20],clock:[34,20],lever:[22,20],bell:[30,16],lantern:[0,32],key:[22,11],star:[22,11],gold:[12,11],gift:[20,14]};
@@ -813,13 +851,18 @@ function onTap(sx,sy){
     if(Math.abs(wx-X)/32+Math.abs(wy-Y)/16<=1.05){const k=(x+y)*10+z;if(k>pk){pk=k;pick=t}}
   }
   if(pick)walkTo(pick);
+  else if(L.twin&&L.tiles.some(t=>t.t==='sh'&&Math.abs(wx-PX(t.x,t.y))/32+Math.abs(wy-PY(t.x,t.y,t.z))/16<=1)){toast('这边只有影子能走，移动 Pip 来带动它','Only the shadow walks here. Move Pip to move it',2.2);sfx('wrong')}
 }
 function walkTo(t){
   const p=L.pip,from=p.seg?p.seg.b:p.tile;
   const path=bfs(L,from,t);
   const [x,y]=tileCenter(L,t);
+  if(!path&&L.twin&&(t.t==='sh'||t.x<5&&!L.twin.open))t.t==='sh'?toast('这边只有影子能走，移动 Pip 来带动它','Only the shadow walks here. Move Pip to move it',2.2):toast('两人同时站上蓝色亮星，路才会打开','Stand both on the blue stars to open the way',2.4);
   if(!path){L.marks.push({x,y,z:pipZ(t),t:0,bad:true});sfx('wrong');return}
-  p.path=path;L.marks.push({x,y,z:pipZ(t),t:0});sfx('tap');
+  // on star tiles Pip takes one step per tap, and a far tap stops on the first star
+  if(from.t==='fr'){if(path.length>1&&path[0].t==='fr'){toast('在星星上，一次只能走一格','One star at a time',1.4);sfx('wrong');return}}
+  else{const k=path.findIndex(b=>b.t==='fr');if(k>=0&&k<path.length-1){path.length=k+1;t=path[k]}}
+  p.path=path;const [mx,my]=tileCenter(L,t);L.marks.push({x:mx,y:my,z:pipZ(t),t:0});sfx('tap');
 }
 const freeHints=L=>L.def.freeHints??1;
 function useHint(){
@@ -829,7 +872,7 @@ function useHint(){
 }
 function finishLevel(){
   const i=L.i,d=L.def,lv=save.levels[i];
-  const held=L.starsGot-L.spent;
+  const held=Math.max(0,L.starsGot-L.spent);
   let stars=0,score=0,crit=[false,false,false];
   if(!L.over){crit=[true,held>=3,L.time>=d.time/3];stars=crit.filter(Boolean).length;score=1000+Math.floor(L.time)*10+held*100+(L.gold?300:0)+(L.hints?0:200)}
   const newBest=score>lv.best;
@@ -881,10 +924,11 @@ let story={i:0,t:0};
 // storyteller: phrases fade in one after another; a tap first completes the page, then fades it out
 const TELL={end:0,busy:false};
 function tell(el,l,extra){
-  const ph=l[0].match(/[^，。：！、—]+[，。：！」”’—]*/g)||[l[0]];let d=.5;
-  const zh=ph.map(p=>{const h=`<span class="ph" style="animation-delay:${d.toFixed(2)}s">${p}</span>`;d+=.35+p.length*.085;return h}).join('');
-  const en=d+.1;el.innerHTML=`<b>${zh}</b><small class="ph" style="animation-delay:${en.toFixed(2)}s">${l[1]}</small><div class="ph" style="animation-delay:${(en+1.1).toFixed(2)}s">${extra}</div>`;
-  el.classList.remove('all','out');TELL.end=performance.now()+(RM?0:(en+1.5)*1000);TELL.busy=false;
+  // both languages start together and finish together, phrase by phrase
+  const zp=l[0].match(/[^，。：！、—]+[，。：！」”’—]*/g)||[l[0]],ep=l[1].match(/[^,.:!?;—]+[,.:!?;—”’]*\s*/g)||[l[1]];
+  const total=zp.reduce((a,p)=>a+.35+p.length*.085,0),span=(ps,cls)=>{const n=ps.reduce((a,p)=>a+p.length,0);let k=0;return ps.map(p=>{const h=`<span class="ph${cls}" style="animation-delay:${(.5+total*k/n).toFixed(2)}s">${p}</span>`;k+=p.length;return h}).join('')};
+  const en=.5+total;el.innerHTML=`<b>${span(zp,'')}</b><small>${span(ep,' en')}</small><div class="ph" style="animation-delay:${(en+.7).toFixed(2)}s">${extra}</div>`;
+  el.classList.remove('all','out');TELL.end=performance.now()+(RM?0:(en+1.1)*1000);TELL.busy=false;
 }
 function turnPage(el,next){
   if(TELL.busy)return;
@@ -935,8 +979,8 @@ const LMS=[
   {p:[.27,.885],l:[.12,.80],top:78,story:['Pip 的家就在这片屋顶上。风刚刚吹散礼盒，第一把钥匙应该还没跑远。','Pip lives up on these rooftops. The wind has only just scattered the gifts, so the first key can’t be far.']},
   {p:[.73,.765],l:[.31,.62],top:88,story:['高高低低的老烟囱之间，有一段会转动的砖路，要转对方向才能走过去。','Between the old chimneys runs a brick path that turns. Point it the right way to cross.']},
   {p:[.33,.61],l:[.50,.84],top:116,story:['老钟楼掌管着四座彩色的桥，灯笼记得一段旋律，把它点亮，钥匙就会出现。','The old clock commands four coloured bridges, and the lanterns remember a tune. Light it and the key appears.']},
-  {p:[.73,.45],l:[.68,.56],top:84,story:['离开小镇，走进云里。星星铺成的桥很脆，脚步要轻，也要快。','Out of town and into the clouds. The bridge of stars is brittle, so step lightly and quickly.']},
-  {p:[.25,.285],l:[.88,.66],top:112,story:['夜空最高的地方，最后一个礼盒在等着 Pip。','At the very top of the night, the last gift is waiting for Pip.']},
+  {p:[.73,.45],l:[.68,.56],top:84,story:['离开小镇，走进云里。这里的星星困了，一会儿亮，一会儿打盹，要趁它们醒着的时候走过去。','Out of town and into the clouds. The stars here are sleepy, bright one moment and dozing the next. Cross while they are awake.']},
+  {p:[.25,.285],l:[.88,.66],top:112,story:['夜空最高的地方，最后一个礼盒在等着 Pip。对面站着一个淡蓝色的影子，Pip 走一步，它也走一步，方向总是反着来。','At the very top of the night, the last gift is waiting. Across from Pip stands a pale blue shadow that takes every step too, always the other way round.']},
 ];
 const GUIDE={p:[.74,.10],l:[.72,.13]};
 let MP={s:1,ox:0,oy:0,w:360,h:560,land:false},mapBase=null;
@@ -1136,12 +1180,7 @@ function update(dt){
     for(const t of L.tiles)if(t.t==='br'){const tg=t.k===ck.pos?1:0;t.u+=(tg-t.u)*Math.min(1,dt*5);if(Math.abs(tg-t.u)<.01)t.u=tg}}
   // lift
   const lf=L.lift;if(lf&&lf.mv){lf.tt+=dt/1.3;lf.zc=lerp(lf.from,lf.to,ease(Math.min(1,lf.tt)));if(lf.tt>=1){lf.zc=lf.to;lf.mv=0;sfx('tap');kick(1.5)}}
-  // fragile tiles
-  for(const t of L.tiles)if(t.t==='fr'){
-    if(t.st==='crack'){t.tm-=dt;if(t.tm<=0){t.st='gone';t.tm=5;sfx('crack');const X=PX(t.x,t.y),Y=PY(t.x,t.y,t.z);burst(X,Y,10,'#ffd77a',.6)}}
-    else if(t.st==='gone'){t.tm-=dt;if(t.tm<=0){t.st='ok';t.back=.5}}
-    if(t.back>0)t.back-=dt;
-  }
+  if(L.twin)shadowTick(dt);
   // lantern sequence playback
   if(L.seqState==='play'){const per=L.def.seqPer||.75;const prevI=Math.floor((L.seqT)/per);L.seqT+=dt;const i=Math.floor(L.seqT/per);
     if(L.seqT<=dt||i!==prevI){if(i<L.seq.length){const ln=L.lanterns[L.seq[i]];ln.lit=per*.72;sfx('lantern',ln.i)}}
@@ -1149,14 +1188,16 @@ function update(dt){
   for(const l of L.lanterns)if(l&&l.lit>0)l.lit-=dt;
   if(L.flash>0)L.flash-=dt;
   // pip
-  if(p.fall){p.fall.t+=dt;if(p.fall.t>1.1){p.fall=null;p.tile=p.safe;p.seg=null;p.path=[];if(!L.over)L.time=Math.max(0,L.time-(L.def.fall||5));toast(`Pip 掉下去了！时间 −${L.def.fall||5} 秒`,`Pip fell! −${L.def.fall||5} seconds`);updHud()}}
+  if(p.fall){p.fall.t+=dt;if(p.fall.t>1.1){p.fall=null;p.tile=p.safe;p.seg=null;p.path=[];const n=L.def.fall||5;if(!L.over)L.time=Math.max(0,L.time-n);
+    toast(`星星变暗，Pip 掉下去了！时间 −${n} 秒`,`The star dimmed and Pip fell! −${n} seconds`);updHud()}}
   else{
     if(p.seg){p.seg.p+=dt*4.2;if(p.seg.p>=1){p.tile=p.seg.b;p.seg=null;sfx('step');onEnter(p.tile)}}
     if(!p.seg&&p.path.length&&!L.done){const b=p.path[0],d=dirOf(p.tile,b);
       if(d<0||stepTo(L,p.tile,d)!==b){p.path=[]}
-      else{p.path.shift();p.seg={a:p.tile,b,p:0};const dx=PX(b.x,b.y)-PX(p.tile.x,p.tile.y);if(Math.abs(dx)>1)p.face=dx>0?1:-1}}
+      else if(b.t==='fr'&&!starLit(b)){p.path=[];sfx('wrong');toast('等这颗星星亮起来再踩','Wait until this star lights up',1.4)}
+      else{p.path.shift();p.seg={a:p.tile,b,p:0};if(L.twin&&p.tile.t==='fr'&&b.t==='fr')shadowStep(p.tile,b);const dx=PX(b.x,b.y)-PX(p.tile.x,p.tile.y);if(Math.abs(dx)>1)p.face=dx>0?1:-1}}
     const on=p.seg?(p.seg.p<.5?p.seg.a:p.seg.b):p.tile;
-    if(on.t==='fr'&&on.st==='gone'&&!L.done){const [x,y,z]=pipWorld(L);p.fall={t:0,x,y,z};p.seg=null;p.path=[];sfx('fall');buzz(80);kick(5)}
+    if(on.t==='fr'&&!starLit(on)&&!L.done){const [x,y,z]=pipWorld(L);p.fall={t:0,x,y,z};p.seg=null;p.path=[];sfx('fall');buzz(80);kick(5)}
   }
   if(p.cheer>0)p.cheer-=dt;
   // timer
@@ -1170,7 +1211,7 @@ function update(dt){
   for(const f of L.fx){f.life-=dt/f.max;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=120*dt;f.vx*=.98}
   L.fx=L.fx.filter(f=>f.life>0);
   for(const m of L.marks)m.t+=dt;L.marks=L.marks.filter(m=>m.t<.7);
-  if(L.hintFx){L.hintFx.t+=dt;if(L.hintFx.t>4.5)L.hintFx=null}
+  if(L.hintFx){L.hintFx.t+=dt;if(L.hintFx.t>(L.hintFx.h.path?10:4.5))L.hintFx=null}
 }
 let hudAcc=0;function updHudThrottle(dt){hudAcc+=dt;if(hudAcc>.2){hudAcc=0;updHud()}}
 
@@ -1204,6 +1245,9 @@ function patTop(P,pat,t){
 }
 function drawTile(L,t){
   const th=L.theme,tm=L.t;
+  if(t.t==='sh'){const X=PX(t.x,t.y),Y=PY(t.x,t.y,t.z);prism(sq(t.x,t.y,.46),t.z,.22,'rgba(120,150,235,.55)','rgba(70,90,180,.55)','rgba(55,70,150,.55)',1,false,'rgba(190,215,255,.85)');
+    if(t.plate)drawPlate(X,Y,L.twin.tile===t&&!L.twin.seg,tm);else{c.strokeStyle='rgba(215,232,255,.7)';c.lineWidth=1.2;starPath(X,Y,6.5,0,.45);c.stroke()}return}
+  if(t.gate&&L.twin.u<1){const u=ease(L.twin.u),z=t.z-(1-u)*.8;const P=prism(sq(t.x,t.y,.48),z,.3,mix(th.top,'#8fd8ff',.35),th.l,th.r,.2+.8*u,false,'rgba(150,215,255,.8)');return}
   if(t.t==='n'){const P=prism(sq(t.x,t.y),t.z,t.slab?.45:t.z+3.2,th.top,th.l,th.r);patTop(P,th.pat,tm);
     if(t.pivot!=null){const X=PX(t.x,t.y),Y=PY(t.x,t.y,t.z),r=L.rots[t.pivot];c.strokeStyle='#e8b84a';c.lineWidth=2;c.beginPath();c.ellipse(X,Y,15,7.5,0,0,7);c.stroke();for(let k=0;k<8;k++){const a=r.ang+k*Math.PI/4;c.beginPath();c.moveTo(X+Math.cos(a)*15,Y+Math.sin(a)*7.5);c.lineTo(X+Math.cos(a)*19,Y+Math.sin(a)*9.5);c.stroke()}}
     if(t.bell){}
@@ -1217,15 +1261,17 @@ function drawTile(L,t){
   if(t.t==='arm'){const [x,y]=tileCenter(L,t),r=L.rots[t.rot];const q=rotSq(x,y,r.ang);const P=prism(q,t.z,.45,mix(th.top,'#e8b84a',.18),th.l,th.r,1,false,'rgba(255,215,130,.9)');patTop(P,th.pat,tm);return}
   if(t.t==='fr'){
     const X=PX(t.x,t.y),Y=PY(t.x,t.y,t.z);
-    if(t.st==='gone'){const a=t.tm<1.5?.25+.2*Math.sin(tm*12):.12;c.strokeStyle=`rgba(255,215,120,${a})`;c.setLineDash([4,4]);c.beginPath();c.moveTo(X,Y-16);c.lineTo(X+32,Y);c.lineTo(X,Y+16);c.lineTo(X-32,Y);c.closePath();c.stroke();c.setLineDash([]);return}
-    let ox=0,oy=0;if(t.st==='crack'){const k=1-t.tm/(L.def.crack||2);ox=Math.sin(tm*50)*k*2.5;oy=k*2}
-    const s=t.back>0?1-t.back:1;
-    c.save();c.translate(ox,oy);
+    const bl=L.def.blink?blinkLeft(t):9;
+    if(bl<=0){ // resting star: a faint slab
+      prism(sq(t.x,t.y,.4),t.z,.12,'rgba(120,125,175,.28)','rgba(80,85,135,.25)','rgba(65,70,115,.25)',1,false,'rgba(190,195,235,.4)');c.strokeStyle='rgba(205,210,240,.55)';c.lineWidth=1;starPath(X,Y,6,0,.45);c.stroke();return}
+    if(bl<.6)c.globalAlpha=.55+.45*Math.sin(tm*26);
+    const pt=L.pip.tile,near=!L.pip.fall&&pt.t==='fr'&&Math.abs(pt.x-t.x)+Math.abs(pt.y-t.y)===1;
+    c.save();
     glow(X,Y,34,'#ffd77a',.18);
-    const P=prism(sq(t.x,t.y,.46*s),t.z,.22,t.st==='crack'?'rgba(255,190,110,.9)':'rgba(255,214,120,.85)','rgba(190,140,60,.9)','rgba(150,105,40,.9)',1,false,'rgba(255,245,210,.9)');
-    c.fillStyle='rgba(255,250,225,.9)';starPath(X,Y,7*s,0,.45);c.fill();
-    if(t.st==='crack'){c.strokeStyle='rgba(90,50,20,.8)';c.lineWidth=1.2;c.beginPath();c.moveTo(X-14,Y-3);c.lineTo(X-2,Y+2);c.lineTo(X+6,Y-5);c.lineTo(X+17,Y+1);c.stroke()}
-    c.restore();return}
+    const P=prism(sq(t.x,t.y,.46),t.z,.22,'rgba(255,214,120,.85)','rgba(190,140,60,.9)','rgba(150,105,40,.9)',1,false,'rgba(255,245,210,.9)');
+    if(t.plate)drawPlate(X,Y,pt===t&&!L.pip.seg,tm);else{c.fillStyle='rgba(255,250,225,.9)';starPath(X,Y,7,0,.45);c.fill()}
+    if(near){c.strokeStyle=`rgba(255,250,225,${.55+.35*Math.sin(tm*5)})`;c.lineWidth=2;c.beginPath();c.moveTo(X,Y-13);c.lineTo(X+26,Y);c.lineTo(X,Y+13);c.lineTo(X-26,Y);c.closePath();c.stroke()}
+    c.globalAlpha=1;c.restore();return}
   if(t.t==='br'){const z=t.z-(1-t.u)*.8,a=.22+.78*t.u;const col=BR[t.k];const P=prism(sq(t.x,t.y,.48),z,.3,mix(th.top,col,.35),mix(th.l,col,.25),mix(th.r,col,.25),a,false,hexA(col,.9*a));
     const X=PX(t.x,t.y),Y=PY(t.x,t.y,z);c.globalAlpha=a;c.fillStyle=col;c.beginPath();c.moveTo(X,Y-4);c.lineTo(X+8,Y);c.lineTo(X,Y+4);c.lineTo(X-8,Y);c.fill();c.globalAlpha=1;return}
   if(t.t==='lift'){const X=PX(t.x,t.y);c.strokeStyle='rgba(232,184,74,.5)';c.setLineDash([3,5]);c.lineWidth=1.5;c.beginPath();c.moveTo(X,PY(t.x,t.y,t.z0)+16);c.lineTo(X,PY(t.x,t.y,t.z1));c.stroke();c.setLineDash([]);
@@ -1267,6 +1313,7 @@ function drawLevel(){
   const items=[];
   for(const t of L.tiles){const [x,y]=tileCenter(L,t);items.push({k:x+y+(t.t==='deco'?.02:0)+(t.t==='br'?-.01:0),f:()=>drawTile(L,t)})}
   for(const o of L.objs){if(o.type==='lantern')items.push({k:999+o.i,f:()=>drawObj(L,o)});else items.push({k:o.x+o.y+.45,f:()=>drawObj(L,o)})}
+  if(L.twin){const w=L.twin,q=w.seg?Math.max(w.seg.a.x+w.seg.a.y,w.seg.b.x+w.seg.b.y):w.tile.x+w.tile.y;items.push({k:q+.5,f:drawShadow})}
   const p=L.pip;let pk;
   if(p.seg){const a=tileCenter(L,p.seg.a),b=tileCenter(L,p.seg.b);pk=Math.max(a[0]+a[1],b[0]+b[1])+.5}else{const a=tileCenter(L,p.tile);pk=a[0]+a[1]+.5}
   if(p.fall)pk=p.fall.x+p.fall.y+.5;
@@ -1276,6 +1323,25 @@ function drawLevel(){
   items.sort((a,b)=>a.k-b.k);for(const it of items)it.f();
   for(const f of L.fx){c.globalAlpha=Math.max(0,f.life);c.fillStyle=f.col;if(f.star){starPath(f.x,f.y,f.r*1.4,f.life*4);c.fill()}else{c.beginPath();c.arc(f.x,f.y,f.r*.7,0,7);c.fill()}}
   c.globalAlpha=1;
+}
+function drawShadow(){
+  const w=L.twin;let {x,y,z}=w.tile;
+  if(w.seg){x=lerp(w.seg.a.x,w.seg.b.x,w.seg.p);y=lerp(w.seg.a.y,w.seg.b.y,w.seg.p)}
+  if(w.bump){const k=Math.sin(w.bump.p*Math.PI)*.16;x+=w.bump.x*k;y+=w.bump.y*k}
+  const X=PX(x,y),Y=PY(x,y,z),t=L.pip.t,k=.62,walk=w.seg?Math.sin(t*14):0,bob=w.seg?-Math.abs(walk)*3:Math.sin(t*2.2)*.8,sway=Math.sin(t*2.5)*1.5;
+  glow(X,Y-20,34,'#8fc4ff',.4);
+  c.save();c.translate(X,Y+bob*k);c.scale(k*w.face,k);
+  const g=c.createLinearGradient(0,-74,0,0);g.addColorStop(0,'rgba(205,232,255,.95)');g.addColorStop(1,'rgba(92,132,226,.6)');c.fillStyle=g;c.strokeStyle='rgba(225,242,255,.8)';c.lineWidth=1.2;
+  c.beginPath();c.moveTo(-10,-30);c.bezierCurveTo(-15,-20,-14,-5,-8,-1);c.lineTo(8,-1);c.bezierCurveTo(14,-5,15,-20,10,-30);c.closePath();c.fill();c.stroke();
+  c.beginPath();c.arc(0,-40,10.5,0,7);c.fill();
+  c.beginPath();c.moveTo(-11.5,-45);c.quadraticCurveTo(-6,-60,-2+sway,-74);c.quadraticCurveTo(7,-60,11.5,-45);c.quadraticCurveTo(0,-41,-11.5,-45);c.fill();c.stroke();
+  c.fillStyle='#fff';c.beginPath();c.arc(-2+sway,-74,3.4,0,7);c.fill();c.fillStyle='#1f2f6e';c.beginPath();c.arc(1.8,-40.5,1.5,0,7);c.arc(6.8,-40.5,1.5,0,7);c.fill();
+  c.restore();
+}
+function drawPlate(X,Y,on,tm){
+  glow(X,Y,on?52:36,'#7fd0ff',on?.75:.4);c.strokeStyle=on?'#eafaff':'#8fd8ff';c.lineWidth=2.4;c.beginPath();c.ellipse(X,Y,19,9.5,0,0,7);c.stroke();
+  if(on){const g=c.createLinearGradient(0,Y-60,0,Y);g.addColorStop(0,'rgba(150,215,255,0)');g.addColorStop(1,'rgba(150,215,255,.35)');c.fillStyle=g;c.fillRect(X-17,Y-60,34,60)}
+  c.fillStyle='#d8f3ff';starPath(X,Y,9,Math.sin(tm*1.5)*.15,.45);c.fill();
 }
 function drawPipInLevel(){
   const p=L.pip;let [x,y,z]=pipWorld(L);let a=1,drop=0;
@@ -1288,9 +1354,10 @@ function drawPipInLevel(){
 }
 function drawMarks(){
   for(const m of L.marks){const X=PX(m.x,m.y),Y=PY(m.x,m.y,m.z),k=m.t/.7;c.strokeStyle=m.bad?`rgba(255,120,120,${1-k})`:`rgba(255,226,150,${1-k})`;c.lineWidth=2;c.beginPath();c.ellipse(X,Y,10+k*16,5+k*8,0,0,7);c.stroke();if(m.bad){c.beginPath();c.moveTo(X-5,Y-5);c.lineTo(X+5,Y+5);c.moveTo(X+5,Y-5);c.lineTo(X-5,Y+5);c.stroke()}}
-  const h=L.hintFx;if(!h)return;const fade=Math.min(1,(4.5-h.t)/.6);
+  const h=L.hintFx;if(!h)return;const fade=clamp(((h.h.path?10:4.5)-h.t)/.6,0,1);
   let X,Y;
   if(h.h.obj&&['crank','clock','lever','lantern','bell'].includes(h.h.obj.type)){[X,Y]=objAnchor(L,h.h.obj);Y+=h.h.obj.type==='lantern'?0:h.h.obj.type==='clock'?-34:-24}
+  else if(h.h.path){h.h.path.forEach((t,i)=>{const x=PX(t.x,t.y),y=PY(t.x,t.y,t.z),n=h.h.path.indexOf(t)===i?0:14;c.globalAlpha=fade;c.fillStyle='#14204e';c.beginPath();c.arc(x+n,y,9,0,7);c.fill();c.strokeStyle='#ffe296';c.lineWidth=1.5;c.stroke();c.fillStyle='#fff3cf';c.font="700 12px 'Cormorant Garamond',serif";c.textAlign='center';c.textBaseline='middle';c.fillText(i+1,x+n,y+1)});c.globalAlpha=1;c.textBaseline='alphabetic'}
   else if(h.h.tile){const [x,y]=tileCenter(L,h.h.tile);X=PX(x,y);Y=PY(x,y,pipZ(h.h.tile));
     const from=L.pip.seg?L.pip.seg.b:L.pip.tile;const path=bfs(L,from,h.h.tile);
     if(path){c.fillStyle=`rgba(255,226,150,${.8*fade})`;path.forEach((t,i)=>{const [px,py]=tileCenter(L,t);const ph=(h.t*3-i*.35)%1;c.beginPath();c.arc(PX(px,py),PY(px,py,pipZ(t)),2.5+(ph>0&&ph<.3?2:0),0,7);c.fill()})}}
@@ -1388,7 +1455,7 @@ addEventListener('resize',resize);
 resize();refreshSoundBtns();show('title');playSong('title');
 requestAnimationFrame(frame);
 // tiny debug hook for automated checks
-window.__sc={goMap,MA,openCard,ending:()=>ending,get L(){return L},at(x,y,z){return[cam.ox+PX(x,y)*cam.s,cam.oy+PY(x,y,z)*cam.s]},anchor(o){const [X,Y]=objAnchor(L,o);return[cam.ox+X*cam.s,cam.oy+Y*cam.s,cam.s]},startLevel,save:()=>save,walkTo:t=>walkTo(t),bfs:(a,b)=>bfs(L,a,b),doRotate:r=>doRotate(r),doClock:()=>doClock(),doLever:()=>doLever(),tapLantern:o=>tapLantern(o),startEnding};
+window.__sc={lit:(x,y)=>blinkLeft(L.map.get(x+','+y)),goMap,MA,openCard,ending:()=>ending,get L(){return L},at(x,y,z){return[cam.ox+PX(x,y)*cam.s,cam.oy+PY(x,y,z)*cam.s]},anchor(o){const [X,Y]=objAnchor(L,o);return[cam.ox+X*cam.s,cam.oy+Y*cam.s,cam.s]},startLevel,save:()=>save,walkTo:t=>walkTo(t),bfs:(a,b)=>bfs(L,a,b),doRotate:r=>doRotate(r),doClock:()=>doClock(),doLever:()=>doLever(),tapLantern:o=>tapLantern(o),startEnding};
 </script>
 </body>
 </html>

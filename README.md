@@ -10,12 +10,14 @@ A small treasure-hunt puzzle game for the mobile web. On Christmas Eve a strange
   <img src="docs/level.jpg" width="240" alt="第 5 关 Level 5">
 </p>
 
+在线玩 Play online: https://yllld8848lilyang.github.io/star-courier/
+
 ## 玩法 How to play
 
 - 点地块，Pip 会走过去；点机关可以操作。拿到钥匙，打开礼盒就过关。
   Tap a tile to walk and tap a mechanism to use it. Get the key, then open the gift.
-- 五关：旋转的路、升桥的时钟、灯笼记忆、会碎的星星平台、升降台。
-  Five levels: rotating paths, a bridge-raising clock, a lantern memory puzzle, crumbling star tiles and a lift.
+- 五关：屋顶、旋转的路、时钟与灯笼记忆、一明一暗的星星桥，最后和自己的影子反着走。
+  Five levels: rooftops, rotating paths, a clock with a lantern memory puzzle, a blinking star bridge, and a final puzzle where your shadow mirrors every step.
 - 每关最多 3 颗星，藏有 1 个金礼盒。集齐 5 个金礼盒解锁真结局。
   Up to three stars and one hidden golden box per level. Find all five boxes for the true ending.
 
